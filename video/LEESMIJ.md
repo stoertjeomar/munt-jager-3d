@@ -9,6 +9,11 @@ Alles is zelf gemaakt met code: de modellen, de animatie, de geluiden en de muzi
 waar je rechten voor nodig hebt. De melodie is het oude slaapliedje dat iedereen kent als *Twinkle Twinkle Little Star*
 (18e eeuw, rechtenvrij).
 
+## Kijken
+
+**`1procent.mp4`** is de hele film: 1 minuut en 12 seconden, met geluid en Nederlandse tekst.
+Dit bestand is wat kleiner gemaakt om het hier te kunnen bewaren. Wil je de allerbeste kwaliteit, maak hem dan opnieuw zoals hieronder staat.
+
 ## Wat zit waar?
 
 | Bestand | Wat doet het? |
@@ -46,8 +51,10 @@ cd video/bron && python muziek.py ../werk/muziek && python mix.py ../werk/mix.wa
 Samenvoegen:
 
 ```bash
-cd video/bron && python monteer.py --beeld ../werk/beeld --geluid ../werk/mix.wav --uit ../1procent.mp4
+cd video/bron && python monteer.py --beeld ../werk/beeld --geluid ../werk/mix.wav --uit ../werk/1procent.mp4 --crf 20
 ```
+
+(De kleinere versie in deze map is precies zo gemaakt, maar dan met `--crf 25`.)
 
 Een andere tekst? Pas `tekst()` aan in `shots.py` en draai alleen `post.py` opnieuw voor dat shot. Voor Engelse tekst: `post.py ... --taal en`.
 
