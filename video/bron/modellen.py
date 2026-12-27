@@ -870,7 +870,8 @@ class Ster:
         def droop(p, rr):          # punten hangen slap
             w = max(0.0, rr - 0.42) ** 1.3
             q = p.copy()
-            q[2] -= w * 0.115 * (1.0 if p[2] > -0.04 else 0.25)
+            g = clamp((p[2] + 0.10) / 0.12)
+            q[2] -= w * 0.115 * (0.25 + 0.75 * g * g * (3 - 2 * g))      # vloeiend, anders komt er een vouw in zijn oksels
             q[0] *= 1 - 0.18 * w
             q[1] -= w * 0.035
             return q
