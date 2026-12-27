@@ -4,6 +4,7 @@ import argparse
 import importlib
 import json
 import os
+import shutil
 import sys
 import time
 
@@ -35,7 +36,8 @@ a = ap.parse_args()
 sh = SH.maak(a.shot)
 N = sh.frames
 work = os.path.join(a.uit, a.shot)
-os.makedirs(work + '/scherm', exist_ok=True)
+schermen = f'{work}/scherm{os.getpid()}'                    # eigen map per proces
+os.makedirs(schermen, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 sc.render.fps = FPS
@@ -50,7 +52,7 @@ class Ctx:
 
 
 ctx = Ctx()
-ctx.bk, ctx.work, ctx.F0, ctx.F1, ctx.sc = bk, work + '/scherm', F0, F1, sc
+ctx.bk, ctx.work, ctx.F0, ctx.F1, ctx.sc = bk, schermen, F0, F1, sc
 
 lucht = W.Lucht()
 gr = sh.grond()
@@ -183,6 +185,14 @@ for f in frames:
     p = f'{work}/{f - 1:04d}.exr'
     if os.path.exists(p) and os.path.getsize(p) > 1000:
         continue
+    # slot: zo kunnen meerdere processen samen aan een shot werken zonder dubbel werk
+    slot = p[:-4] + '.bezig'
+    try:
+        if os.path.exists(slot) and time.time() - os.path.getmtime(slot) > 900:
+            os.remove(slot)
+        os.close(os.open(slot, os.O_CREAT | os.O_EXCL))
+    except FileExistsError:
+        continue
     t0 = time.time()
     if rob:
         zet_beeld(rob.scr, 'f', f)
@@ -196,5 +206,8 @@ for f in frames:
         if os.path.exists(cand):
             os.replace(cand, p)
             break
+    if os.path.exists(slot):
+        os.remove(slot)
     print(f'[{a.shot}] frame {f - 1}/{N - 1} {time.time() - t0:.1f}s', flush=True)
+shutil.rmtree(schermen, ignore_errors=True)
 print(f'[{a.shot}] KLAAR in {time.time() - t_start:.0f}s', flush=True)
