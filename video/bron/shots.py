@@ -1605,8 +1605,9 @@ class S21(Zit):
         u = ei(t, 2.28, 2.80, 'io2')
         h = handheld(t, 0.006, 0.7, 171)
         a = D + np.array([-0.10 + 0.03 * t, -0.80 + 0.03 * t, 0.10])
-        b = H2 + np.array([-0.20 + 0.05 * (t - 2.5), -1.50 + 0.05 * (t - 2.5), 0.02])
-        return dict(oog=a + (b - a) * u + h, doel=D + (H2 - D) * u + h * 0.4, lens=lerp(47, 42, u), f=lerp(4.5, 2.8, u), scherp=tuple(D + (H2 + np.array([0, 0.02, 0]) - D) * u))
+        K2 = H2 + np.array([0.058, 0, 0])      # allebei de gezichtjes helemaal in beeld
+        b = K2 + np.array([-0.20 + 0.05 * (t - 2.5), -1.50 + 0.05 * (t - 2.5), 0.02])
+        return dict(oog=a + (b - a) * u + h, doel=D + (K2 - D) * u + h * 0.4, lens=lerp(47, 39.5, u), f=lerp(4.5, 2.8, u), scherp=tuple(D + (H2 + np.array([0, 0.02, 0]) - D) * u))
 
     def lampen(self):
         def g(t): return 0.35 + 0.65 * ei(t, 0.5, 2.2)
