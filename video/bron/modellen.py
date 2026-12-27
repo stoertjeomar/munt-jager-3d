@@ -879,9 +879,11 @@ class Ster:
         def cheer(p, rr):          # armpjes omhoog
             w = max(0.0, rr - 0.40) ** 1.2
             q = p.copy()
-            if p[2] < 0.11 and p[2] > -0.05:
-                q[2] += w * 0.115
-                q[0] *= 1 - 0.10 * w
+            d = abs(math.degrees(math.atan2(p[2], abs(p[0]))) - 18.0)      # hoek tot het midden van zijn armpje
+            g = clamp((d - 14.0) / 26.0)
+            w *= 1 - g * g * (3 - 2 * g)      # loopt vloeiend af naar nek en oksel, anders komt daar een kartel
+            q[2] += w * 0.115
+            q[0] *= 1 - 0.10 * w
             return q
 
         def squash(p, rr):
