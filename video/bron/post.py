@@ -325,10 +325,10 @@ def verwerk(naam, src, f, uit, tekst=True, taal='nl', vol=0):
     # heel licht verscherpen + korrel
     b = cv2.GaussianBlur(o, (0, 0), 1.1 * sc + 0.2)
     o = o + (o - b) * g.get('scherp', 0.28)
-    rg = np.random.default_rng(f * 7919 + hash(naam) % 1000 if False else f * 7919)
+    rg = np.random.default_rng(f * 7919)
     kr = rg.normal(0, 1, (H, W)).astype('f')
     kr = cv2.GaussianBlur(kr, (0, 0), 0.6) * 1.6
-    o = o + (kr * g.get('korrel', 0.0085))[..., None] * (1 - 0.5 * o)
+    o = o + (kr * g.get('korrel', 0.0055))[..., None] * (1 - 0.5 * o)
     o = np.clip(o, 0, 1)
     if tekst:
         o = sh.tekst(o, t, taal)

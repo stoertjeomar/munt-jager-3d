@@ -466,7 +466,7 @@ class Hose:
         cu = bpy.data.curves.new(name, 'CURVE')
         cu.dimensions = '3D'
         cu.bevel_depth = r
-        cu.bevel_resolution = 5
+        cu.bevel_resolution = 12
         cu.resolution_u = ribs * 7
         cu.use_fill_caps = True
         cu.taper_object = rib_taper(ribs)

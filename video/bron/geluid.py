@@ -74,14 +74,12 @@ def kleurruis(d, fc, bw, amp, seed=1, win=1024):
 KLINKER = {'oe': (330, 760), 'o': (480, 880), 'a': (820, 1350), 'e': (480, 1900), 'ie': (310, 2500), 'm': (260, 620), 'u': (380, 1650)}
 
 
-def stem(pts, d, klank='o', klank2=None, vib=0.012, ruw=0.05, hoog=1.0, robot=1.0, adem=0.02, vorm=None):
+def stem(pts, d, klank='o', klank2=None, vib=0.012, ruw=0.05, hoog=1.0, adem=0.02, vorm=None):
     """Sprekend robotje: toonhoogte volgt pts [(tijd, Hz)...], klinker schuift van klank naar klank2."""
     t = tt(d)
     p = np.array(pts, float)
     f = np.exp(np.interp(t, p[:, 0], np.log(p[:, 1])))
     f = f * (1 + vib * np.sin(2 * np.pi * 7.3 * t) * np.clip(t / 0.15, 0, 1))
-    if robot:
-        f = f * 2 ** (np.round(np.log2(f / 440) * 24) / 24 * 0.6 + np.log2(f / 440) * 0.4) / (f / 440) * 1.0 / 1.0 if False else f
     ph = fase(f)
     a, b = KLINKER[klank], KLINKER[klank2 or klank]
     m = np.clip(t / d, 0, 1)
@@ -106,7 +104,7 @@ def ster_stem(pts, d, vib=0.03, tril=11.0, vorm=None, bel=0.35):
     ph = fase(f)
     x = np.sin(ph) + 0.30 * np.sin(2 * ph + 0.6) + 0.12 * np.sin(3 * ph) + bel * np.sin(2.76 * ph) * np.exp(-t / 0.09) + 0.05 * filt(ruis(d, 3), 3000, 9000)
     e = np.interp(t, *zip(*(vorm or [(0, 0), (0.010, 1), (d * 0.55, 0.75), (d, 0)])))
-    return norm(rand(x * e, 0.003, 0.03))
+    return norm(rand(filt(x, None, 7000, 1) * e, 0.003, 0.03), 0.72)          # iets zachter: rond 3 kHz zijn oren het gevoeligst
 
 
 def giechel(f=1900, n=4, seed=1):
@@ -117,7 +115,7 @@ def giechel(f=1900, n=4, seed=1):
         y = ster_stem([(0, ff), (0.03, ff * 1.18), (0.085, ff * 0.95)], 0.085, vib=0)
         a = n_(0.105 * i)
         x[a:a + len(y)] += y * (1 - 0.12 * i)
-    return norm(x)
+    return norm(x, 0.72)
 
 
 # ------------------------------------------------------------------ dingen
