@@ -358,7 +358,7 @@ def _sprites(img, zs, cam, cam0, sp, sc):
     if sp.get('nabij'):          # vlak voor de lens vervagen
         a, b = sp['nabij']
         col *= np.clip((d - a) / (b - a), 0, 1)[:, None] ** 1.5
-    ok = (d > 0.06) & np.isfinite(x0) & (R < 260 * sc) & (col.max(1) > 0.002) & (d0 > 0.05)
+    ok = (d > 0.06) & np.isfinite(x0) & (R < 260 * sc) & (col.max(1) > 0.0003) & (d0 > 0.05)
     if sp.get('diep', True):
         xi, yi = np.clip(np.nan_to_num(x1), 0, cam.W - 1).astype(int), np.clip(np.nan_to_num(y1), 0, cam.H - 1).astype(int)
         inb = (x1 >= 0) & (x1 < cam.W) & (y1 >= 0) & (y1 < cam.H)

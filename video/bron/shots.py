@@ -301,11 +301,15 @@ def zitten(t, extra=None):
 
 
 def lijn_deeltjes(kop, richting, L, n, r0, r1, kleur, sterk):
-    """lichtstaart achter een vallende ster"""
-    u = np.linspace(0, 1, n)
+    """lichtstaart achter een vallende ster. Hoe dunner de staart, hoe dichter de deeltjes op elkaar:
+    zo vloeien ze altijd in elkaar over. De helderheid is die van n gelijk verdeelde deeltjes."""
+    stap = 0.30                                         # afstand tussen deeltjes, in keer de straal
+    m = max(n, int(L * math.log(r0 / r1) / (r0 - r1) / stap))
+    r = r0 * (r1 / r0) ** np.linspace(0, 1, m)          # meetkundige rij: afstand evenredig met de straal
+    u = (r0 - r) / (r0 - r1)
     p = np.asarray(kop)[None] - np.asarray(richting)[None] * (u[:, None] * L)
-    k = np.asarray(kleur, 'f')[None] * (sterk * (1 - u[:, None]) ** 2.2)
-    return p, r0 + (r1 - r0) * u, k
+    w = np.gradient(u) * n
+    return p, r, np.asarray(kleur, 'f')[None] * (sterk * (1 - u) ** 2.2 * w)[:, None]
 
 
 # =================================================================== 3. stilgevallen
@@ -862,7 +866,7 @@ class S10(Shot):
         y = 23.7 + 0.40 * t - 0.17 * EASE['io'](clamp((t - 1.25) / 0.6))
         z = grond_z(0, y)
         h = handheld(t, 0.050, 1.6, 81)
-        return dict(oog=np.array([-0.62, y + 2.55, z + 1.16]) + h, doel=np.array([0.015, y + 0.20, z + 0.63]) + h * 0.5, lens=49, f=3.2, scherp=(0.05, y + 0.25, z + 0.6), rol=2.2 * noise1(t * 1.4, 4) - 2)
+        return dict(oog=np.array([-0.62, y + 2.55, z + 1.16]) + h, doel=np.array([0.045, y + 0.20, z + 0.63]) + h * 0.5, lens=47, f=3.2, scherp=(0.05, y + 0.25, z + 0.6), rol=2.2 * noise1(t * 1.4, 4) - 2)
 
     def lampen(self):
         def k(t):
@@ -1022,7 +1026,7 @@ class S13(Shot):
     def camera(self, t):
         u = ei(t, 0, self.duur)
         h = handheld(t, 0.008, 0.6, 97)
-        return dict(oog=np.array([0.10, 37.62 - 0.22 * u, SZ + 0.74]) + h, doel=np.array([0, 35.5, SZ + 0.70]) + h * 0.4, lens=52, f=2.2, scherp=(0, 35.86, SZ + 0.75))
+        return dict(oog=np.array([0.10, 37.62 - 0.22 * u, SZ + 0.74]) + h, doel=np.array([-0.038 * ei(t, 1.0, 1.5), 35.5, SZ + 0.70]) + h * 0.4, lens=52, f=2.2, scherp=(0, 35.86, SZ + 0.75))
 
     def lampen(self):
         return [('sleutel', 'AREA', 1.3, (0.55, 0.74, 1.0), lambda t: ((-1.8, 37.3, SZ + 2.0), (0, 35.6, SZ + 0.6), 11.0)),
@@ -1257,7 +1261,8 @@ class S17(Zit):
     def camera(self, t):
         u = ei(t, 0, self.duur)
         h = handheld(t, 0.007, 0.5, 131)
-        return dict(oog=np.array([-0.08, 34.92 + 0.16 * u, SZ + 0.78]) + h, doel=np.array([0.01, 37.1, SZ + 0.745]) + h * 0.4, lens=38.5, f=2.8, scherp=(0, 36.95, SZ + 0.7))
+        mee = ei(t, 1.85, 2.55, 'io2')          # draait een beetje met het sterretje mee
+        return dict(oog=np.array([-0.08 + 0.04 * mee, 34.92 + 0.16 * u, SZ + 0.78]) + h, doel=np.array([0.01 + 0.145 * mee, 37.1, SZ + 0.745]) + h * 0.4, lens=38.5, f=2.8, scherp=(0, 36.95, SZ + 0.7))
 
     def lampen(self):
         return [('sleutel', 'AREA', 1.4, (0.55, 0.74, 1.0), lambda t: ((-1.9, 35.4, SZ + 2.1), (0, 37.1, SZ + 0.6), 11.0))]
@@ -1330,7 +1335,7 @@ class S18(Zit):
     def camera(self, t):
         u = ei(t, 0, self.duur)
         h = handheld(t, 0.006, 0.45, 141)
-        return dict(oog=np.array([-0.62 + 0.10 * u, 35.18 + 0.14 * u, SZ + 0.80]) + h, doel=np.array([0.105, 37.0, SZ + 0.655]) + h * 0.4, lens=41, f=2.8, scherp=(0.05, 36.75, SZ + 0.7))
+        return dict(oog=np.array([-0.45 + 0.08 * u, 35.02 + 0.14 * u, SZ + 0.80]) + h, doel=np.array([0.180, 37.0, SZ + 0.655]) + h * 0.4, lens=39, f=2.8, scherp=(0.05, 36.75, SZ + 0.7))
 
     def lampen(self):
         return [('sleutel', 'AREA', 1.4, (0.55, 0.74, 1.0), lambda t: ((-1.9, 35.4, SZ + 2.1), (0, 37.1, SZ + 0.6), 11.0))]
